@@ -1,11 +1,6 @@
-# reconocimiento_facial
+# Bloques con la mano
 
-Reconoce caras en vivo con la cámara del ordenador. Registras a cada persona con unas fotos, y el programa pone su nombre encima de su cara (o "Desconocido").
-
-Usa dos modelos de [OpenCV Zoo](https://github.com/opencv/opencv_zoo), sin internet ni servicios externos:
-
-- **YuNet**: encuentra las caras en la imagen.
-- **SFace**: convierte cada cara en 128 números. Dos fotos de la misma persona dan números parecidos.
+Detecta tu mano con la cámara, dibuja las líneas de los dedos y te deja **crear, mover y borrar bloques** juntando las puntas de los dedos. Usa el modelo de manos de [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) y funciona sin internet (solo hace falta internet para descargar el modelo).
 
 ## Instalar (una vez)
 
@@ -16,49 +11,32 @@ python descargar_modelos.py
 
 ## Usar
 
-**1. Registrar a una persona** (abre la cámara; pulsa ESPACIO y mueve un poco la cabeza):
-
 ```
-python registrar.py "Ana"
+python manos.py
 ```
 
-Guarda 15 fotos en `rostros/Ana/`. También puedes copiar ahí fotos tuyas (una persona por foto). Más fotos, con distinta luz y ángulo, = mejor reconocimiento.
+| Gesto (juntar las puntas) | Qué hace |
+|---|---|
+| Pulgar + índice (pinza) | Agarra el bloque que tienes debajo y lo mueve mientras mantienes la pinza |
+| Pulgar + índice + medio | Borra el bloque que tienes debajo |
+| Los 5 dedos | Crea un bloque nuevo en ese punto |
 
-**2. Reconocer en vivo:**
-
-```
-python reconocer.py
-```
-
-- Verde: persona reconocida, con su **similitud** (de 0 a 1).
-- Rojo: "Desconocido".
-- **R** recarga las fotos de `rostros/` (tras registrar a alguien más), **Q** sale.
-
-**En una foto:** `python reconocer.py --imagen grupo.jpg` (guarda `grupo_resultado.jpg`).
+- Después de crear o borrar un bloque, **abre la mano** antes de hacer el siguiente gesto.
+- Teclas: **C** borra todos los bloques, **Q** o ESC sale.
+- `--camara 1` usa otra cámara.
 
 ## Ajustes
 
-| Opción | Para qué |
-|---|---|
-| `--camara 1` | Usar otra cámara (la 0 es la normal en este portátil) |
-| `--umbral 0.45` | Más estricto: menos confusiones, pero más "Desconocido". Por defecto 0.363 |
-| `--fotos 25` | En `registrar.py`, cuántas fotos tomar |
+Al principio de `manos.py`:
+
+- `JUNTOS`: cuánto deben acercarse las puntas para que cuente el gesto. Súbelo si te cuesta que lo detecte y bájalo si se activa sin querer.
+- `SEPARADO`: cuánto deben alejarse los dedos que no forman parte del gesto.
+- `ESTABLE`: cuántos fotogramas seguidos debe durar un gesto antes de actuar.
+- `LADO`: tamaño de los bloques en píxeles.
 
 ## Archivos
 
 | Archivo | Qué hace |
 |---|---|
-| `comun.py` | Carga los modelos, detecta, alinea y compara caras |
-| `registrar.py` | Toma fotos de una persona con la cámara |
-| `reconocer.py` | Reconoce en vivo o en una foto |
-| `descargar_modelos.py` | Descarga los modelos a `modelos/` |
-
-## Privacidad
-
-Las fotos de `rostros/` son datos personales: no se suben a git (`.gitignore`). Registra solo a personas que te hayan dado permiso.
-
-## Límites
-
-- Funciona mejor de frente y con buena luz. De perfil, a contraluz o con mascarilla falla más.
-- Una foto o pantalla con la cara de alguien también se reconoce: **no sirve como sistema de seguridad** (no detecta si es una persona real).
-- En pantalla los nombres se muestran sin tildes ni ñ (limitación de OpenCV); en las carpetas sí puedes usarlas.
+| `manos.py` | El programa: detecta la mano, reconoce los gestos y maneja los bloques |
+| `descargar_modelos.py` | Descarga `hand_landmarker.task` a `modelos/` |

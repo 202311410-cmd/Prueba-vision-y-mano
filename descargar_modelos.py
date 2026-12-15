@@ -1,20 +1,17 @@
-"""Descarga los modelos de OpenCV Zoo a la carpeta modelos/ (solo hace falta una vez)."""
+"""Descarga el modelo de manos de MediaPipe a la carpeta modelos/ (solo hace falta una vez)."""
+from pathlib import Path
 import urllib.request
 
-from comun import DETECTOR_ONNX, MODELOS, RECONOCEDOR_ONNX
-
-URL = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/"
-ARCHIVOS = {
-    DETECTOR_ONNX: URL + "face_detection_yunet/face_detection_yunet_2023mar.onnx",
-    RECONOCEDOR_ONNX: URL + "face_recognition_sface/face_recognition_sface_2021dec.onnx",
-}
+MODELOS = Path(__file__).resolve().parent / "modelos"
+DESTINO = MODELOS / "hand_landmarker.task"
+URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
+       "hand_landmarker/float16/latest/hand_landmarker.task")
 
 MODELOS.mkdir(exist_ok=True)
-for destino, url in ARCHIVOS.items():
-    if destino.exists() and destino.stat().st_size > 100_000:
-        print(f"Ya está: {destino.name}")
-        continue
-    print(f"Descargando {destino.name}...")
-    urllib.request.urlretrieve(url, destino)
-    print(f"  {destino.stat().st_size / 1e6:.1f} MB")
-print("Modelos listos.")
+if DESTINO.exists() and DESTINO.stat().st_size > 1_000_000:
+    print(f"Ya está: {DESTINO.name}")
+else:
+    print(f"Descargando {DESTINO.name}...")
+    urllib.request.urlretrieve(URL, DESTINO)
+    print(f"  {DESTINO.stat().st_size / 1e6:.1f} MB")
+print("Modelo listo.")
