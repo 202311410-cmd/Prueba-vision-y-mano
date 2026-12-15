@@ -1,0 +1,10 @@
+# Fotos de caras: son datos personales, no se suben.
+rostros/
+*_resultado.jpg
+
+# Modelos: se descargan con descargar_modelos.py
+modelos/
+
+# Python
+__pycache__/
+.venv/
